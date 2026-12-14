@@ -109,30 +109,39 @@ export default function App() {
       </header>
       <main>
       <section className="academics section-wrap section-block" id="academics-page">
-        <Heading eyebrow="02 / ACADEMICS" title="Academic transcript." text="B.Tech · Robotics and Automation Engineering · Academic results recorded through Semester 4." />
-        <div className="academics-panel">
-          <div className="semester-tabs" role="tablist" aria-label="Choose semester">
-            {academicSemesters.map(semester => <button key={semester.number} type="button" role="tab" aria-selected={selectedSemester === semester.number} className={selectedSemester === semester.number ? 'semester-tab active' : 'semester-tab'} onClick={() => setSelectedSemester(semester.number)}>Semester {semester.number}</button>)}
-          </div>
-          <div className="transcript-heading">
-            <div><span className="research-label">SEMESTER {currentSemester.number} · {currentSemester.exam || "RESULTS PENDING"}</span><h3>Subject-wise results</h3><p>Bolisetty Naga Malleswara Sandeep · Robotics and Automation Engineering</p></div>
-            <button type="button" className="button button-primary transcript-download" onClick={() => downloadTranscript(currentSemester)}><Download size={16} /> Download transcript (CSV)</button>
-          </div>
-          <div className="transcript-table-wrap">
-            <table className="transcript-table">
-              <thead><tr><th>Course code</th><th>Subject name</th><th>Credits</th><th>Grade points</th><th>Letter grade</th></tr></thead>
-              <tbody>
-                {currentSemester.subjects.map((subject, index) => <tr key={index}>
-                  <td><input aria-label="Course code" value={subject.code || ''} onChange={event => updateSubject(currentSemester.number, index, 'code', event.target.value)} placeholder="Course code" /></td>
-                  <td><input aria-label="Subject name" value={subject.subject} onChange={event => updateSubject(currentSemester.number, index, 'subject', event.target.value)} placeholder="Subject name" /></td>
-                  <td><input aria-label="Credits" type="number" min="0" step="0.5" value={subject.credits} onChange={event => updateSubject(currentSemester.number, index, 'credits', event.target.value)} placeholder="—" /></td>
-                  <td><input aria-label="Grade points" type="number" min="0" max="10" step="0.01" value={subject.gradePoints} onChange={event => updateSubject(currentSemester.number, index, 'gradePoints', event.target.value)} placeholder="—" /></td>
-                  <td><input aria-label="Letter grade" value={subject.grade} onChange={event => updateSubject(currentSemester.number, index, 'grade', event.target.value)} placeholder="—" /></td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>
-          <div className="transcript-actions"><button type="button" className="button button-quiet add-subject" onClick={() => addSubject(currentSemester.number)}><Plus size={15} /> Add subject row</button><div className="academic-metrics"><div className="sgpa-summary"><span>Semester SGPA</span><strong>{currentSgpa || '—'}</strong><small>{currentSemester.sgpa ? 'As recorded in marks memo.' : 'Pending official result.'}</small></div><div className="sgpa-summary"><span>Overall CGPA</span><strong>{currentSemester.cgpa || '—'}</strong><small>{currentSemester.cgpa ? 'Cumulative through this semester.' : 'Pending official result.'}</small></div></div></div>
+        <Heading eyebrow="02 / ACADEMICS" title="Academic transcript." text="B.Tech · Robotics and Automation Engineering · Official results recorded through Semester 4." />
+        <div className="academics-list">
+          {academicSemesters.map(semester => {
+            const semesterSgpa = semester.sgpa || (calculateSgpa(semester.subjects)?.toFixed(2) ?? '');
+            return <article className="semester-record" key={semester.number}>
+              <div className="transcript-heading">
+                <div>
+                  <span className="research-label">SEMESTER {semester.number} · {semester.exam || "RESULTS PENDING"}</span>
+                  <h3>Semester {semester.number}</h3>
+                  <p>Bolisetty Naga Malleswara Sandeep · Robotics and Automation Engineering</p>
+                </div>
+                <button type="button" className="button button-primary transcript-download" onClick={() => downloadTranscript(semester)}><Download size={16} /> Download Semester {semester.number} Transcript</button>
+              </div>
+              <div className="transcript-table-wrap">
+                <table className="transcript-table">
+                  <thead><tr><th>Course code</th><th>Subject name</th><th>Credits</th><th>Grade points</th><th>Letter grade</th></tr></thead>
+                  <tbody>
+                    {semester.subjects.length ? semester.subjects.map((subject, index) => <tr key={index}>
+                      <td>{subject.code || '—'}</td>
+                      <td>{subject.subject || '—'}</td>
+                      <td>{subject.credits || '—'}</td>
+                      <td>{subject.gradePoints || '—'}</td>
+                      <td>{subject.grade || '—'}</td>
+                    </tr>) : <tr><td colSpan="5" className="semester-pending">Semester details pending</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+              <div className="semester-results">
+                <div className="sgpa-summary"><span>Semester SGPA</span><strong>{semesterSgpa || '—'}</strong><small>{semester.sgpa ? 'As recorded in marks memo' : 'Pending official result'}</small></div>
+                <div className="sgpa-summary"><span>Cumulative CGPA</span><strong>{semester.cgpa || '—'}</strong><small>{semester.cgpa ? 'As recorded in marks memo' : 'Pending official result'}</small></div>
+              </div>
+            </article>;
+          })}
           <p className="academic-note"><FileSpreadsheet size={14} /> * Courses marked with an asterisk are excluded from SGPA/CGPA calculations as stated in the supplied details. Downloads are personal soft copies, not institution-issued transcripts.</p>
         </div>
       </section>
