@@ -28,12 +28,19 @@ const skills = [
 
 // Academic records are intentionally blank until official subject results are supplied.
 // You can enter subject marks/grades here in the Academics tab; downloads use these values.
-const makeEmptySemester = (number) => ({
-  number,
-  subjects: Array.from({ length: 6 }, () => ({
-    subject: '', maxMarks: '', marksObtained: '', grade: '', credits: '', gradePoints: ''
-  }))
-});
+const makeEmptySemester = (number) => ({ number, exam: '', sgpa: '', cgpa: '', subjects: [] });
+
+const officialSemesterRecords = [
+{number:1,exam:'January 2025',sgpa:'7.40',cgpa:'7.40',subjects:[
+['24CS101','Programming in C','4','6.57','B'],['24EN102','Technical English Communication','3','8.22','A'],['24PY102','Engineering Physics','4','7.04','A'],['24MT101','Linear Algebra and Ordinary Differential Equations','4','6.79','B'],['24CT103','Environmental Studies','3','7.99','A'],['24CY101','IT Tools and Cyber Security','2','9.13','S'],['24ME101','Engineering Graphics','3','7.20','A'],['24SA102','Self-Empowerment and Gender Sensitization *','1','',''],['24SS102','Indian Knowledge Systems *','1','','']]},
+{number:2,exam:'June 2025',sgpa:'7.93',cgpa:'7.63',subjects:[
+['24CS102','Problem Solving Using Python','3','8.66','S'],['24CT104','Engineering Chemistry','4','7.99','A'],['24EE101','Basics of Electrical and Electronics Engineering','3','7.50','A'],['24MS101','Management Science','3','7.75','A'],['24MT102','Calculus','4','8.06','A'],['24EN101','English Proficiency and Communication Skills','1','6.89','B'],['24SA101','Orientation Session *','1','',''],['24SA103','Physical Fitness, Sports & Games *','1','',''],['24SS101','Constitution of India *','1','','']]},
+{number:3,exam:'November 2025',sgpa:'7.76',cgpa:'7.68',subjects:[
+['22EE206','Electric Motors for Robotics','4','7.52','A'],['22ST202','Probability & Statistics','4','7.80','A'],['24ME202','Classical Mechanics','3','6.68','B'],['24RA203','Electronics for Automation','4','7.05','A'],['22RA201','Fundamentals of Robotics','4','8.70','S'],['22TP201','Data Structures','4','8.36','A'],['24ME299','Design Thinking and Engineering Orientation','1','8.44','A'],['24SA201','Universal Human Values *','1','','']]},
+{number:4,exam:'May 2026',sgpa:'7.82',cgpa:'7.71',subjects:[
+['24RA202','Control Systems','4','7.43','A'],['24MT202','Fourier Series and Laplace Transformations','4','6.46','B'],['22RA203','Robot Mechanisms','4','7.77','A'],['24RA204','ROS Programming','4','9.21','S'],['22SA215','APSSDC Electronics Home *','1','',''],['24RA951','Haptic Interfaces and Tactile Sensing *','4','9.53','O'],['24RA201','Field Projects','1','9.46','S']]},
+{number:5,exam:'',sgpa:'',cgpa:'',subjects:[]},{number:6,exam:'',sgpa:'',cgpa:'',subjects:[]},{number:7,exam:'',sgpa:'',cgpa:'',subjects:[]}
+].map(semester=>({...semester,subjects:semester.subjects.map(([code,subject,credits,gradePoints,grade])=>({code,subject,credits,gradePoints,grade,marksObtained:'',maxMarks:''}))}));
 
 function calculateSgpa(subjects) {
   const rows = subjects.filter(s => s.subject.trim() && s.credits !== '' && s.gradePoints !== '');
@@ -50,9 +57,9 @@ function Heading({ eyebrow, title, text }) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedSemester, setSelectedSemester] = useState(1);
-  const [academicSemesters, setAcademicSemesters] = useState(() => Array.from({ length: 7 }, (_, i) => makeEmptySemester(i + 1)));
+  const [academicSemesters, setAcademicSemesters] = useState(() => officialSemesterRecords);
   const currentSemester = academicSemesters[selectedSemester - 1];
-  const currentSgpa = calculateSgpa(currentSemester.subjects);
+  const currentSgpa = currentSemester.sgpa || (calculateSgpa(currentSemester.subjects)?.toFixed(2) ?? '');
   const updateSubject = (semesterNumber, subjectIndex, field, value) => {
     setAcademicSemesters(previous => previous.map(semester => semester.number !== semesterNumber ? semester : {
       ...semester,
@@ -61,7 +68,7 @@ export default function App() {
   };
   const addSubject = (semesterNumber) => {
     setAcademicSemesters(previous => previous.map(semester => semester.number !== semesterNumber ? semester : {
-      ...semester, subjects: [...semester.subjects, { subject: '', maxMarks: '', marksObtained: '', grade: '', credits: '', gradePoints: '' }]
+      ...semester, subjects: [...semester.subjects, { code: '', subject: '', maxMarks: '', marksObtained: '', grade: '', credits: '', gradePoints: '' }]
     }));
   };
   const downloadTranscript = (semester) => {
