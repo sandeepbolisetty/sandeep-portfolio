@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: sandeep-portfolio
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
