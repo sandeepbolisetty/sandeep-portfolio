@@ -75,7 +75,10 @@ export default function App() {
     const sgpa = semester.sgpa || (calculateSgpa(semester.subjects)?.toFixed(2) ?? '');
     const rows = semester.subjects.filter(s => s.subject.trim() || s.code || s.grade || s.credits || s.gradePoints);
     const csvRows = [
-      ['Sandeep Bolisetty - Academic Transcript'],
+      ['Academic Transcript - Vignan\'s Foundation for Science, Technology and Research'],
+      ['Student', 'Bolisetty Naga Malleswara Sandeep'],
+      ['Registration Number', '241FA21014'],
+      ['Branch', 'B.Tech - Robotics and Automation Engineering'],
       [`Semester ${semester.number}`],
       ['Course Code', 'Subject', 'Credits', 'Grade Points', 'Letter Grade'],
       ...(rows.length ? rows.map(s => [s.code || '', s.subject, s.credits, s.gradePoints, s.grade]) : [['', '', '', '', '']]),
