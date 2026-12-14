@@ -1,70 +1,36 @@
 # Sandeep Bolisetty — Robotics & Automation Portfolio
 
-Responsive React + Vite portfolio designed for Render Static Site hosting.
+A responsive React + Vite portfolio with a dark technical visual style, project cards, skills, research interests and contact links.
 
-## Requirements
-- Node.js 20.19+ or 22.12+
-- Git
-- GitHub and Render accounts
+## Deploy on Render (no local coding tools required)
 
-## Run locally
-```bash
-npm install
-npm run dev
-```
-Open the local URL Vite prints, usually http://localhost:5173.
+1. Open [Render](https://dashboard.render.com/).
+2. Choose **New + → Static Site**.
+3. Connect GitHub and select `sandeepbolisetty/sandeep-portfolio`.
+4. Use branch `main`, leave Root Directory blank.
+5. Set **Build Command** to `npm install && npm run build`.
+6. Set **Publish Directory** to `dist`.
+7. Click **Create Static Site**. Render will provide your public `onrender.com` URL.
 
-## Build check
-```bash
-npm run build
-npm run preview
-```
-The production output is in `dist/`.
+The repository also includes `render.yaml` for Render Blueprint configuration. Once a site is linked to the repository, pushes to the selected branch can trigger automatic deploys.
 
-## Personalize before publishing
-1. In `src/App.jsx`, replace `YOUR_EMAIL@example.com` with the email address you want public.
-2. Confirm your GitHub and LinkedIn URLs.
-3. Check project details and repository links; update anything that does not match your actual work.
-4. Add your photo as `public/profile.jpg`. In `src/App.jsx`, replace the `<div className="profile-placeholder"> ... </div>` block with:
-   ```jsx
-   <img className="profile-photo" src="/profile.jpg" alt="Sandeep Bolisetty" />
-   ```
-   Add this CSS: `.profile-photo{width:100%;height:100%;object-fit:cover}`.
-5. Add your CV as `public/resume.pdf`; the résumé link already points to `/resume.pdf`.
+## Before sharing publicly
 
-## GitHub setup
-Create a repository named `sandeep-portfolio`, then run these commands from this folder:
-```bash
-git init
-git add .
-git commit -m "Build personal portfolio"
-git branch -M main
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/sandeep-portfolio.git
-git push -u origin main
-```
-Replace `YOUR_GITHUB_USERNAME`. If needed, set Git identity with `git config --global user.name "Sandeep Bolisetty"` and `git config --global user.email "YOUR_GITHUB_EMAIL"`.
+- In `src/App.jsx`, replace `YOUR_EMAIL@example.com` with the email address you want public.
+- Confirm the LinkedIn URL and each project link. Several cards intentionally link to your GitHub profile until you add dedicated project repositories.
+- Add your own photo at `public/profile.jpg` if you want to replace the illustrated placeholder.
+- Add your CV at `public/resume.pdf` if you want the résumé link to work.
+- Review project descriptions and skill lists to ensure they accurately reflect your experience.
 
-## Deploy on Render
-1. Sign in at https://render.com/.
-2. Select **New +** → **Static Site**.
-3. Connect GitHub and choose `sandeep-portfolio`.
-4. Branch: `main`.
-5. Root Directory: leave blank.
-6. Build Command: `npm install && npm run build`.
-7. Publish Directory: `dist`.
-8. Choose the Free option if available and click **Create Static Site**.
-9. When deployment succeeds, open the `onrender.com` URL Render provides.
+## Run or build locally (optional)
 
-Render can automatically redeploy after you push commits to the connected branch.
+Requires Node.js. Run `npm install`, then `npm run dev` to preview during development. Run `npm run build` to generate the production site in `dist/`.
 
-## Update the live website
-```bash
-git add .
-git commit -m "Update portfolio content"
-git push
-```
+## Stack
 
-## Notes
-- This is a static frontend. The contact links open the visitor's email app; no backend contact form is included.
-- Verify all project URLs before sharing publicly.
-- Do not publish private personal details.
+- React 18
+- Vite 6
+- lucide-react icons
+- Responsive CSS
+
+This is a static frontend. The contact link opens the visitor's email application; it is not a backend contact form.
