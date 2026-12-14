@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Menu, X, Cpu, Bot, Sca
 const profile = {
   name: 'Sandeep Bolisetty',
   role: 'Robotics & Automation Engineering Student',
-  email: 'YOUR_EMAIL@example.com',
+  email: 'sandeepbolisetty73@gmail.com',
   github: 'https://github.com/sandeepbolisetty',
   linkedin: 'https://www.linkedin.com/in/sandeep-bolisetty-b7aa4a30b/',
   resume: '/resume.pdf'
