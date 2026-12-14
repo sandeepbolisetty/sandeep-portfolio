@@ -33,3 +33,9 @@
 .academic-note{display:flex;align-items:center;gap:8px;margin:22px 0 0;color:#8294aa;font-size:10px;line-height:1.7}
 .academic-note svg{flex-shrink:0;color:var(--cyan)}
 @media(max-width:650px){.academics-panel{padding:14px}.transcript-heading{align-items:flex-start;flex-direction:column}.transcript-download{white-space:normal}.transcript-actions{flex-direction:column}.sgpa-summary{text-align:left}.sgpa-summary small{grid-column:1/-1}}
+
+
+/* Semester SGPA and cumulative CGPA summaries */
+.academic-metrics{display:flex;align-items:flex-start;gap:30px}
+.academic-metrics .sgpa-summary{min-width:110px}
+@media(max-width:650px){.academic-metrics{width:100%;justify-content:space-between;gap:12px;flex-wrap:wrap}}
