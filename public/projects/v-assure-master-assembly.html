@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V-ASSURE | Master System Assembly 3D Digital Twin</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background-color: #0b0e14;
+      color: #d1d5db;
+      overflow: hidden;
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+    }
+    #viewport {
+      flex: 1;
+      height: 100vh;
+      position: relative;
+    }
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #error-banner {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(220, 38, 38, 0.95);
+      color: #fff;
+      padding: 20px 28px;
+      border-radius: 8px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+      max-width: 480px;
+      text-align: center;
+      z-index: 9999;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    #hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 14px 18px;
+      width: 390px;
+      pointer-events: auto;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.7);
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      z-index: 10;
+    }
+    h1 {
+      font-size: 1.05rem;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    .subtitle {
+      font-size: 0.70rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 0.70rem;
+      text-transform: uppercase;
+      color: #38bdf8;
+      letter-spacing: 0.8px;
+      margin: 8px 0 4px;
+      font-weight: 700;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      padding: 2.5px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    .row:last-of-type {
+      border-bottom: none;
+    }
+    .lbl {
+      color: #94a3b8;
+    }
+    .val {
+      font-weight: 600;
+      color: #f1f5f9;
+      font-family: ui-monospace, Menlo, monospace;
+    }
+    .btn-grid {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .btn-grid-2 {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      padding: 6px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.70rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    button:hover {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    button.active {
+      background: #0369a1;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    button.action {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.danger {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.success {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    #status-card {
+      margin-top: 8px;
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid #374151;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+    }
+    .status-pass {
+      color: #22c55e;
+      font-weight: 700;
+    }
+    .status-warn {
+      color: #f59e0b;
+      font-weight: 700;
+    }
+    .status-halt {
+      color: #ef4444;
+      font-weight: 700;
+    }
+    #axes-legend {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      font-size: 0.72rem;
+      display: flex;
+      gap: 12px;
+      z-index: 10;
+    }
+    .axis-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="viewport">
+    <canvas id="canvas3d"></canvas>
+
+    <div id="error-banner">
+      <h3 style="margin-bottom:6px;">CDN Loading Notice</h3>
+      <p id="error-message">Could not load 3D libraries. Verify your internet connection.</p>
+    </div>
+
+    <div id="hud">
+      <h1>V-ASSURE MASTER ASSEMBLY</h1>
+      <div class="subtitle">Complete Machine Digital Twin (M01–M21)</div>
+      
+      <div class="row">
+        <span class="lbl">Footprint Envelope:</span>
+        <span class="val">600 × 400 × 400 mm</span>
+      </div>
+      <div class="row">
+        <span class="lbl">Master Datum (M19):</span>
+        <span class="val">X=0, Y=0, Z=10 mm (Top Face)</span>
+      </div>
+      <div class="row">
+        <span class="lbl">Cycle Step:</span>
+        <span id="txt-step" class="val" style="color: #38bdf8;">READY FOR START</span>
+      </div>
+      <div class="row">
+        <span class="lbl">Batch Counter:</span>
+        <span id="txt-batch" class="val" style="color: #38bdf8;">0 / 5 Completed</span>
+      </div>
+      <div class="row">
+        <span class="lbl">Vision Decision:</span>
+        <span id="txt-vision" class="val">STANDBY</span>
+      </div>
+      <div class="row">
+        <span class="lbl">System Status:</span>
+        <span id="txt-sys" class="val status-pass">CELL HEALTHY (AUTO READY)</span>
+      </div>
+
+      <div class="section-title">Automated Workcell Execution</div>
+      <div class="btn-grid-2">
+        <button id="btn-auto" class="action">RUN AUTO CYCLE</button>
+        <button id="btn-step" class="action">STEP NEXT (1-10)</button>
+        <button id="btn-door" class="success">DOOR: CLOSED</button>
+        <button id="btn-estop" class="danger">E-STOP: NORMAL</button>
+      </div>
+
+      <div class="section-title">Manual Actuator Overrides</div>
+      <div class="btn-grid">
+        <button id="btn-man-press">Press Down</button>
+        <button id="btn-man-locator">Locator Ext</button>
+        <button id="btn-man-stoppers">Release Stop</button>
+        <button id="btn-man-div-acc">Divert Acc</button>
+        <button id="btn-man-div-rej">Divert Rej</button>
+        <button id="btn-man-div-home">Divert Home</button>
+      </div>
+
+      <div class="section-title">Optical & Diagnostics Telemetry</div>
+      <div id="status-card">
+        <div class="row"><span class="lbl">M11/12 Press Clearance:</span><span class="val status-pass">PASS (ALIGNED Z)</span></div>
+        <div class="row"><span class="lbl">M13 Optical Path:</span><span class="val status-pass">PASS (20° CLEAR)</span></div>
+        <div class="row"><span class="lbl">M20 Door Interlock:</span><span id="tel-interlock" class="val status-pass">CLOSED (24V OK)</span></div>
+        <div class="row"><span class="lbl">E-STOP Loop:</span><span id="tel-estop" class="val status-pass">HEALTHY (RELEASED)</span></div>
+      </div>
+
+      <div class="section-title">Master Visualization Presets</div>
+      <div class="btn-grid">
+        <button id="v-iso">Iso</button>
+        <button id="v-front">Front</button>
+        <button id="v-top">Top</button>
+        <button id="v-side">Side</button>
+        <button id="v-nest">Nest Zoom</button>
+        <button id="t-wire">Wireframe</button>
+      </div>
+
+      <div class="section-title">Structural & Utility Layers</div>
+      <div class="btn-grid">
+        <button id="btn-explode">EXPLODE ALL</button>
+        <button id="t-guarding" class="active">M20 Guard</button>
+        <button id="t-flow" class="active">Flow Vectors</button>
+        <button id="b-reset">Reset View</button>
+        <button id="b-export" class="action" style="grid-column: span 2;">Export Master STL</button>
+      </div>
+    </div>
+
+    <div id="axes-legend">
+      <span class="axis-item" style="color: #ef4444;">■ X (Length 600)</span>
+      <span class="axis-item" style="color: #22c55e;">■ Y (Width 400)</span>
+      <span class="axis-item" style="color: #38bdf8;">■ Z (Height 400)</span>
+    </div>
+  </div>
+
+  <!-- RESILIENT SCRIPT LOADER -->
+  <script>
+    function loadScript(urls, callback) {
+      if (!urls || urls.length === 0) {
+        document.getElementById('error-banner').style.display = 'block';
+        return;
+      }
+      var script = document.createElement('script');
+      script.src = urls[0];
+      script.onload = callback;
+      script.onerror = function() {
+        console.warn("Mirror failed: " + urls[0]);
+        loadScript(urls.slice(1), callback);
+      };
+      document.head.appendChild(script);
+    }
+
+    loadScript([
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+      "https://unpkg.com/three@0.128.0/build/three.min.js"
+    ], function() {
+      loadScript([
+        "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js",
+        "https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"
+      ], function() {
+        loadScript([
+          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js",
+          "https://unpkg.com/three@0.128.0/examples/js/exporters/STLExporter.js"
+        ], function() {
+          startRenderer();
+        });
+      });
+    });
+
+    // SAFE EVENT BINDER HELPER (PREVENTS NULL POINTER CRASHES)
+    function bindEvent(id, eventType, handler) {
+      var elem = document.getElementById(id);
+      if (elem) {
+        elem.addEventListener(eventType, handler);
+      } else {
+        console.warn("Element with ID '" + id + "' not found, skipped listener.");
+      }
+    }
+
+    function startRenderer() {
+      const canvas = document.getElementById('canvas3d');
+      if (!canvas) return;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0e131d);
+
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 6000);
+      camera.position.set(580, -580, 500);
+      camera.up.set(0, 0, 1);
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+      } catch (err) {
+        document.getElementById('error-banner').style.display = 'block';
+        document.getElementById('error-message').textContent = 'WebGL is not supported or enabled on this browser.';
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.target.set(300, 200, 160);
+
+      // --- LIGHTING ---
+      const ambLight = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
+      dirLight1.position.set(400, -300, 600);
+      dirLight1.castShadow = true;
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.5);
+      dirLight2.position.set(-200, 400, -20);
+      scene.add(dirLight2);
+
+      const grid = new THREE.GridHelper(900, 45, 0x334155, 0x1e293b);
+      grid.rotation.x = Math.PI / 2;
+      grid.position.set(300, 200, -18);
+      scene.add(grid);
+
+      const axes = new THREE.AxesHelper(60);
+      axes.position.set(0, 0, 10);
+      scene.add(axes);
+
+      // --- MATERIALS ---
+      const matAlu = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.28, side: THREE.DoubleSide });
+      const matSteel = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 });
+      const matBedplate = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.35 });
+      const matPolycarb = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.35, roughness: 0.1, side: THREE.DoubleSide });
+      const matPolycarbDoor = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45, roughness: 0.15, side: THREE.DoubleSide });
+      const matRubberFoot = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8, metalness: 0.05 });
+      const matM01Base = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.2, roughness: 0.45 });
+      const matM02Cover = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.15, roughness: 0.35 });
+      const matTPU = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.6, metalness: 0.05 });
+      const matAcceptBin = new THREE.MeshStandardMaterial({ color: 0x16a34a, transparent: true, opacity: 0.85 });
+      const matRejectBin = new THREE.MeshStandardMaterial({ color: 0xdc2626, transparent: true, opacity: 0.85 });
+      const matRefTrans = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.4, transparent: true, opacity: 0.6 });
+      const matEstop = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 });
+      const matBeacon = new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x16a34a, emissiveIntensity: 0.6 });
+
+      // --- MODEL ASSEMBLY ---
+      const masterAssembly = new THREE.Group();
+      const exportGroup = new THREE.Group();
+      scene.add(masterAssembly);
+      masterAssembly.add(exportGroup);
+
+      // M19 Bedplate (600 x 400 x 10 mm at Z = 5 mm)
+      const m19Mesh = new THREE.Mesh(new THREE.BoxGeometry(600.0, 400.0, 10.0), matBedplate);
+      m19Mesh.position.set(300.0, 200.0, 5.0);
+      m19Mesh.receiveShadow = true;
+      exportGroup.add(m19Mesh);
+
+      // M18 Frame Skeleton
+      const m18Group = new THREE.Group();
+      exportGroup.add(m18Group);
+
+      function addBeam(w, d, h, px, py, pz) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), matAlu);
+        b.position.set(px, py, pz);
+        b.castShadow = true;
+        m18Group.add(b);
+        return b;
+      }
+
+      addBeam(25, 25, 350, 12.5, 12.5, 200);
+      addBeam(25, 25, 350, 587.5, 12.5, 200);
+      addBeam(25, 25, 350, 12.5, 387.5, 200);
+      addBeam(25, 25, 350, 587.5, 387.5, 200);
+
+      [20.0, 387.5].forEach(z => {
+        addBeam(600, 25, 25, 300, 12.5, z);
+        addBeam(600, 25, 25, 300, 387.5, z);
+        addBeam(25, 350, 25, 12.5, 200, z);
+        addBeam(25, 350, 25, 587.5, 200, z);
+      });
+
+      addBeam(600, 25, 25, 300, 12.5, 110);
+      addBeam(600, 25, 25, 300, 387.5, 110);
+
+      [[12.5, 12.5], [587.5, 12.5], [12.5, 387.5], [587.5, 387.5]].forEach(pt => {
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 10, 20), matRubberFoot);
+        foot.position.set(pt[0], pt[1], -13);
+        m18Group.add(foot);
+      });
+
+      // M03 Base Mag & M05 Base Track
+      const m03Mag = new THREE.Mesh(new THREE.BoxGeometry(70.0, 50.0, 180.0), matRefTrans);
+      m03Mag.position.set(70.0, 200.0, 140.0);
+      exportGroup.add(m03Mag);
+
+      const m05Track = new THREE.Mesh(new THREE.BoxGeometry(200.0, 65.0, 25.0), matRefTrans);
+      m05Track.position.set(180.0, 200.0, 35.0);
+      exportGroup.add(m05Track);
+
+      const m07Plunger = new THREE.Mesh(new THREE.BoxGeometry(10.0, 35.0, 15.0), matSteel);
+      m07Plunger.position.set(230.0, 200.0, 38.0);
+      exportGroup.add(m07Plunger);
+
+      // M04 Cover Mag & M06 Cover Track
+      const m04Mag = new THREE.Mesh(new THREE.BoxGeometry(50.0, 70.0, 150.0), matRefTrans);
+      m04Mag.position.set(300.0, 345.0, 130.0);
+      exportGroup.add(m04Mag);
+
+      const m06Track = new THREE.Mesh(new THREE.BoxGeometry(65.0, 150.0, 20.0), matRefTrans);
+      m06Track.position.set(300.0, 275.0, 32.0);
+      exportGroup.add(m06Track);
+
+      const m08Plunger = new THREE.Mesh(new THREE.BoxGeometry(35.0, 10.0, 15.0), matSteel);
+      m08Plunger.position.set(300.0, 245.0, 35.0);
+      exportGroup.add(m08Plunger);
+
+      // M09 Assembly Fixture Nest & M10 Locator
+      const m09Nest = new THREE.Mesh(new THREE.BoxGeometry(120.0, 100.0, 30.0), matSteel);
+      m09Nest.position.set(300.0, 200.0, 25.0);
+      exportGroup.add(m09Nest);
+
+      const m10Plunger = new THREE.Mesh(new THREE.BoxGeometry(25.0, 12.0, 10.0), matSteel);
+      m10Plunger.position.set(300.0, 158.0, 25.0);
+      exportGroup.add(m10Plunger);
+
+      // M11 Press & M12 Ram
+      const m11Frame = new THREE.Group();
+      m11Frame.position.set(300.0, 200.0, 0);
+      exportGroup.add(m11Frame);
+
+      [-55.0, 55.0].forEach(cx => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(25.0, 25.0, 260.0), matAlu);
+        col.position.set(cx, 0, 140.0);
+        m11Frame.add(col);
+      });
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(160.0, 25.0, 25.0), matAlu);
+      bridge.position.set(0, 0, 270.0);
+      m11Frame.add(bridge);
+
+      const pressCyl = new THREE.Mesh(new THREE.CylinderGeometry(18, 18, 100, 24), matSteel);
+      pressCyl.position.set(0, 0, 220.0);
+      m11Frame.add(pressCyl);
+
+      const m12RamGroup = new THREE.Group();
+      m12RamGroup.position.set(300.0, 200.0, 140.0);
+      masterAssembly.add(m12RamGroup);
+      exportGroup.add(m12RamGroup);
+
+      const ramRod = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 80, 20), matSteel);
+      ramRod.position.set(0, 0, 40.0);
+      m12RamGroup.add(ramRod);
+
+      const ramHead = new THREE.Mesh(new THREE.BoxGeometry(50.0, 30.0, 10.0), matSteel);
+      ramHead.position.set(0, 0, 0);
+      m12RamGroup.add(ramHead);
+
+      const ramPad = new THREE.Mesh(new THREE.BoxGeometry(48.0, 28.0, 2.0), matTPU);
+      ramPad.position.set(0, 0, -6.0);
+      m12RamGroup.add(ramPad);
+
+      // M13 Camera Rig & M14 LED
+      const visionGroup = new THREE.Group();
+      visionGroup.position.set(300.0, 130.0, 240.0);
+      visionGroup.rotation.x = THREE.MathUtils.degToRad(-20.0);
+      exportGroup.add(visionGroup);
+
+      const m13Cam = new THREE.Mesh(new THREE.BoxGeometry(35.0, 60.0, 35.0), matSteel);
+      visionGroup.add(m13Cam);
+
+      const m14Led = new THREE.Mesh(new THREE.BoxGeometry(100.0, 30.0, 10.0), matAlu);
+      m14Led.position.set(0, -25.0, -20.0);
+      visionGroup.add(m14Led);
+
+      const fovCone = new THREE.Mesh(
+        new THREE.CylinderGeometry(10, 50, 160, 4, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+      );
+      fovCone.rotation.x = Math.PI / 2;
+      fovCone.position.set(0, 80.0, 0);
+      visionGroup.add(fovCone);
+
+      // M15 Diverter & Bins
+      const m15Diverter = new THREE.Group();
+      m15Diverter.position.set(430.0, 200.0, 25.0);
+      exportGroup.add(m15Diverter);
+
+      const m15Base = new THREE.Mesh(new THREE.BoxGeometry(120.0, 100.0, 8.0), matAlu);
+      m15Diverter.add(m15Base);
+
+      const m15FlapPivot = new THREE.Group();
+      m15FlapPivot.position.set(-25.0, 0, 12.0);
+      m15Diverter.add(m15FlapPivot);
+
+      const m15Paddle = new THREE.Mesh(new THREE.BoxGeometry(75.0, 4.0, 36.0), matSteel);
+      m15Paddle.position.set(37.5, 0, 12.0);
+      m15FlapPivot.add(m15Paddle);
+
+      const m16Bin = new THREE.Mesh(new THREE.BoxGeometry(120.0, 80.0, 60.0), matAcceptBin);
+      m16Bin.position.set(525.0, 115.0, 45.0);
+      exportGroup.add(m16Bin);
+
+      const m17Bin = new THREE.Mesh(new THREE.BoxGeometry(120.0, 80.0, 60.0), matRejectBin);
+      m17Bin.position.set(525.0, 285.0, 45.0);
+      exportGroup.add(m17Bin);
+
+      // M21 Control Box
+      const m21Group = new THREE.Group();
+      m21Group.position.set(460.0, 310.0, 140.0);
+      exportGroup.add(m21Group);
+
+      const ctrlBox = new THREE.Mesh(new THREE.BoxGeometry(180.0, 110.0, 240.0), matSteel);
+      ctrlBox.position.set(0, 0, 120.0);
+      m21Group.add(ctrlBox);
+
+      const hmiConsole = new THREE.Mesh(new THREE.BoxGeometry(140.0, 12.0, 90.0), matAlu);
+      hmiConsole.position.set(0, -90.0, 210.0);
+      hmiConsole.rotation.x = THREE.MathUtils.degToRad(-30.0);
+      m21Group.add(hmiConsole);
+
+      // M20 Enclosure
+      const m20Group = new THREE.Group();
+      exportGroup.add(m20Group);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(600.0, 400.0, 4.0), matPolycarb);
+      roof.position.set(300.0, 200.0, 390.0);
+      m20Group.add(roof);
+
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 50, 20), matBeacon);
+      beacon.position.set(100.0, 70.0, 420.0);
+      m20Group.add(beacon);
+
+      const pLeft = new THREE.Mesh(new THREE.BoxGeometry(4.0, 350.0, 350.0), matPolycarb);
+      pLeft.position.set(12.5, 200.0, 200.0);
+      m20Group.add(pLeft);
+
+      const pRight = new THREE.Mesh(new THREE.BoxGeometry(4.0, 350.0, 350.0), matPolycarb);
+      pRight.position.set(587.5, 200.0, 200.0);
+      m20Group.add(pRight);
+
+      const pRear = new THREE.Mesh(new THREE.BoxGeometry(550.0, 4.0, 350.0), matPolycarb);
+      pRear.position.set(300.0, 387.5, 200.0);
+      m20Group.add(pRear);
+
+      const estopBtn = new THREE.Mesh(new THREE.CylinderGeometry(16, 14, 20, 20), matEstop);
+      estopBtn.rotateX(Math.PI / 2);
+      estopBtn.position.set(540.0, 10.0, 340.0);
+      m20Group.add(estopBtn);
+
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(150.0, 12.5, 185.0);
+      m20Group.add(doorPivot);
+
+      const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(300.0, 4.0, 300.0), matPolycarbDoor);
+      doorMesh.position.set(150.0, 0, 0);
+      doorPivot.add(doorMesh);
+
+      const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(10.0, 25.0, 60.0), matAlu);
+      doorHandle.position.set(280.0, -18.0, 0);
+      doorPivot.add(doorHandle);
+
+      // Workpiece (M01 Base + M02 Cover)
+      const partWorkpiece = new THREE.Group();
+      masterAssembly.add(partWorkpiece);
+
+      const m01Body = new THREE.Mesh(new THREE.BoxGeometry(60.0, 40.0, 15.0), matM01Base);
+      partWorkpiece.add(m01Body);
+
+      [-15.0, 15.0].forEach(px => {
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 5.0, 16), matSteel);
+        pin.position.set(px, 0, 10.0);
+        partWorkpiece.add(pin);
+      });
+
+      const m02Cover = new THREE.Mesh(new THREE.BoxGeometry(60.0, 40.0, 10.0), matM02Cover);
+      m02Cover.position.set(0, 0, 12.0);
+      partWorkpiece.add(m02Cover);
+
+      // Flow Vectors
+      const flowGroup = new THREE.Group();
+      scene.add(flowGroup);
+      flowGroup.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(70, 200, 40), 160, 0x38bdf8, 12, 6));
+      flowGroup.add(new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(300, 340, 40), 100, 0x38bdf8, 12, 6));
+      flowGroup.add(new THREE.ArrowHelper(new THREE.Vector3(1, -0.4, 0).normalize(), new THREE.Vector3(440, 200, 40), 85, 0x22c55e, 10, 5));
+      flowGroup.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0.4, 0).normalize(), new THREE.Vector3(440, 200, 40), 85, 0xef4444, 10, 5));
+
+      // Dimensions
+      const dimsGroup = new THREE.Group();
+      scene.add(dimsGroup);
+      function createDimLine(p1, p2, colorHex = 0x38bdf8) {
+        const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+        return new THREE.Line(geo, new THREE.LineBasicMaterial({ color: colorHex }));
+      }
+      dimsGroup.add(createDimLine(new THREE.Vector3(0, -25, 10), new THREE.Vector3(600, -25, 10)));
+      dimsGroup.add(createDimLine(new THREE.Vector3(625, 0, 10), new THREE.Vector3(625, 400, 10)));
+      dimsGroup.add(createDimLine(new THREE.Vector3(-25, 0, 0), new THREE.Vector3(-25, 0, 400)));
+
+      // --- KINEMATICS ENGINE & SIMULATOR ---
+      let autoActive = false;
+      let cycleStep = 0;
+      let cycleCount = 0;
+      let doorOpen = false;
+      let estopActive = false;
+      let inspectionDecision = 'PASS';
+      let stepTimer = 0;
+
+      let targetPressZ = 140.0;
+      let targetLocatorY = 158.0;
+      let targetDiverterDeg = 0.0;
+      let targetDoorDeg = 0.0;
+      let targetPartPos = new THREE.Vector3(300.0, 200.0, 30.0);
+
+      const txtStep = document.getElementById('txt-step');
+      const txtBatch = document.getElementById('txt-batch');
+      const txtVision = document.getElementById('txt-vision');
+      const txtSys = document.getElementById('txt-sys');
+      const telInterlock = document.getElementById('tel-interlock');
+      const telEstop = document.getElementById('tel-estop');
+
+      function updateTelemetry() {
+        if (estopActive) {
+          if (txtSys) { txtSys.textContent = 'EMERGENCY STOP (CIRCUIT OPEN)'; txtSys.className = 'val status-halt'; }
+          beacon.material.color.setHex(0xdc2626);
+          beacon.material.emissive.setHex(0xdc2626);
+          return;
+        }
+        if (doorOpen) {
+          if (txtSys) { txtSys.textContent = 'DOOR OPEN — MOTION BLOCKED'; txtSys.className = 'val status-warn'; }
+          beacon.material.color.setHex(0xf59e0b);
+          beacon.material.emissive.setHex(0xf59e0b);
+          return;
+        }
+        if (txtSys) { txtSys.textContent = 'CELL HEALTHY (AUTO READY)'; txtSys.className = 'val status-pass'; }
+        beacon.material.color.setHex(0x16a34a);
+        beacon.material.emissive.setHex(0x16a34a);
+      }
+
+      bindEvent('btn-door', 'click', function(e) {
+        doorOpen = !doorOpen;
+        targetDoorDeg = doorOpen ? 100.0 : 0.0;
+        e.target.textContent = doorOpen ? 'DOOR: OPEN (100°)' : 'DOOR: CLOSED';
+        e.target.className = doorOpen ? 'danger' : 'success';
+        if (telInterlock) {
+          telInterlock.textContent = doorOpen ? 'OPEN (TRIPPED)' : 'CLOSED (24V OK)';
+          telInterlock.className = doorOpen ? 'val status-halt' : 'val status-pass';
+        }
+        updateTelemetry();
+      });
+
+      bindEvent('btn-estop', 'click', function(e) {
+        estopActive = !estopActive;
+        e.target.textContent = estopActive ? 'E-STOP: TRIPPED' : 'E-STOP: NORMAL';
+        e.target.className = estopActive ? 'action' : 'danger';
+        if (telEstop) {
+          telEstop.textContent = estopActive ? 'LATCHED (ACTIVE)' : 'HEALTHY (RELEASED)';
+          telEstop.className = estopActive ? 'val status-halt' : 'val status-pass';
+        }
+        if (estopActive) autoActive = false;
+        updateTelemetry();
+      });
+
+      function executeStep(stepIndex) {
+        if (doorOpen || estopActive) return;
+
+        switch(stepIndex) {
+          case 1:
+            if (txtStep) txtStep.textContent = '1/10 — BASE FEED (M03 -> M05)';
+            partWorkpiece.visible = true;
+            m02Cover.visible = false;
+            targetPartPos.set(140.0, 200.0, 35.0);
+            targetPressZ = 140.0;
+            targetLocatorY = 158.0;
+            targetDiverterDeg = 0.0;
+            break;
+          case 2:
+            if (txtStep) txtStep.textContent = '2/10 — COVER FEED (M04 -> M06)';
+            targetPartPos.set(300.0, 200.0, 28.0);
+            break;
+          case 3:
+            if (txtStep) txtStep.textContent = '3/10 — COVER POSITIONED';
+            m02Cover.visible = true;
+            m02Cover.position.set(0, 0, 16.0);
+            break;
+          case 4:
+            if (txtStep) txtStep.textContent = '4/10 — LOCATE (M10 CLAMPING)';
+            targetLocatorY = 163.0;
+            break;
+          case 5:
+            if (txtStep) txtStep.textContent = '5/10 — PRESS (M11/M12 DESCEND)';
+            targetPressZ = 68.0;
+            m02Cover.position.set(0, 0, 10.0);
+            break;
+          case 6:
+            if (txtStep) txtStep.textContent = '6/10 — PRESS RELEASE';
+            targetPressZ = 140.0;
+            targetLocatorY = 158.0;
+            break;
+          case 7:
+            if (txtStep) txtStep.textContent = '7/10 — VISION INSPECTION STROBE';
+            fovCone.material.opacity = 0.6;
+            setTimeout(() => { fovCone.material.opacity = 0.25; }, 300);
+            break;
+          case 8:
+            inspectionDecision = Math.random() > 0.25 ? 'PASS' : 'FAIL';
+            if (txtVision) {
+              txtVision.textContent = inspectionDecision;
+              txtVision.className = inspectionDecision === 'PASS' ? 'val status-pass' : 'val status-halt';
+            }
+            if (txtStep) txtStep.textContent = `8/10 — EVALUATION: ${inspectionDecision}`;
+            break;
+          case 9:
+            if (inspectionDecision === 'PASS') {
+              targetDiverterDeg = 35.0;
+              targetPartPos.set(525.0, 115.0, 45.0);
+              if (txtStep) txtStep.textContent = '9/10 — DIVERTING TO ACCEPT BIN';
+            } else {
+              targetDiverterDeg = -35.0;
+              targetPartPos.set(525.0, 285.0, 45.0);
+              if (txtStep) txtStep.textContent = '9/10 — DIVERTING TO REJECT BIN';
+            }
+            break;
+          case 10:
+            targetDiverterDeg = 0.0;
+            cycleCount++;
+            if (txtBatch) txtBatch.textContent = `${cycleCount} / 5 Completed`;
+            if (txtStep) txtStep.textContent = '10/10 — CYCLE COMPLETE';
+
+            if (cycleCount >= 5) {
+              autoActive = false;
+              if (txtSys) { txtSys.textContent = 'BATCH COMPLETE — 10s PAUSE'; txtSys.className = 'val status-warn'; }
+              beacon.material.color.setHex(0xf59e0b);
+              beacon.material.emissive.setHex(0xf59e0b);
+              setTimeout(() => {
+                cycleCount = 0;
+                if (txtBatch) txtBatch.textContent = '0 / 5 Completed';
+                updateTelemetry();
+                var ab = document.getElementById('btn-auto');
+                if (ab && ab.classList.contains('active')) {
+                  autoActive = true;
+                }
+              }, 10000);
+            }
+            break;
+        }
+      }
+
+      bindEvent('btn-step', 'click', function() {
+        cycleStep = (cycleStep % 10) + 1;
+        executeStep(cycleStep);
+      });
+
+      bindEvent('btn-auto', 'click', function(e) {
+        autoActive = !autoActive;
+        e.target.textContent = autoActive ? 'HALT AUTO RUN' : 'RUN AUTO CYCLE';
+        e.target.classList.toggle('active', autoActive);
+      });
+
+      bindEvent('btn-man-press', 'click', function() { targetPressZ = targetPressZ === 140.0 ? 68.0 : 140.0; });
+      bindEvent('btn-man-locator', 'click', function() { targetLocatorY = targetLocatorY === 158.0 ? 163.0 : 158.0; });
+      bindEvent('btn-man-stoppers', 'click', function() { m07Plunger.position.z = m07Plunger.position.z === 38.0 ? 55.0 : 38.0; });
+      bindEvent('btn-man-div-acc', 'click', function() { targetDiverterDeg = 35.0; });
+      bindEvent('btn-man-div-rej', 'click', function() { targetDiverterDeg = -35.0; });
+      bindEvent('btn-man-div-home', 'click', function() { targetDiverterDeg = 0.0; });
+
+      function setCam(x, y, z, tx, ty, tz) {
+        camera.position.set(x, y, z);
+        controls.target.set(tx || 300, ty || 200, tz || 160);
+        controls.update();
+      }
+      bindEvent('v-iso', 'click', function() { setCam(580, -580, 500); });
+      bindEvent('v-front', 'click', function() { setCam(300, -750, 160); });
+      bindEvent('v-top', 'click', function() { setCam(300, 200, 950); });
+      bindEvent('v-side', 'click', function() { setCam(900, 200, 160); });
+      bindEvent('v-nest', 'click', function() { setCam(380, 100, 120, 300, 200, 40); });
+      bindEvent('b-reset', 'click', function() { setCam(580, -580, 500); });
+
+      let isWire = false;
+      bindEvent('t-wire', 'click', function(e) {
+        isWire = !isWire;
+        matAlu.wireframe = isWire;
+        matBedplate.wireframe = isWire;
+        matSteel.wireframe = isWire;
+        e.target.classList.toggle('active', isWire);
+      });
+
+      bindEvent('t-dims', 'click', function(e) {
+        dimsGroup.visible = !dimsGroup.visible;
+        e.target.classList.toggle('active', dimsGroup.visible);
+      });
+
+      bindEvent('t-flow', 'click', function(e) {
+        flowGroup.visible = !flowGroup.visible;
+        e.target.classList.toggle('active', flowGroup.visible);
+      });
+
+      bindEvent('t-guarding', 'click', function(e) {
+        m20Group.visible = !m20Group.visible;
+        e.target.classList.toggle('active', m20Group.visible);
+      });
+
+      let isExploded = false;
+      bindEvent('btn-explode', 'click', function(e) {
+        isExploded = !isExploded;
+        e.target.textContent = isExploded ? 'ASSEMBLE ALL' : 'EXPLODE ALL';
+        const offset = isExploded ? 60.0 : 0.0;
+        m20Group.position.z = offset * 1.5;
+        m11Frame.position.z = offset * 0.8;
+        m12RamGroup.position.z = targetPressZ + offset * 1.0;
+        m03Mag.position.y = 200.0 - offset;
+        m04Mag.position.y = 345.0 + offset;
+        m16Bin.position.y = 115.0 - offset;
+        m17Bin.position.y = 285.0 + offset;
+      });
+
+      bindEvent('b-export', 'click', function() {
+        if (!THREE.STLExporter) {
+          alert("STLExporter is initializing. Please retry in a few seconds.");
+          return;
+        }
+        const exporter = new THREE.STLExporter();
+        const stl = exporter.parse(exportGroup, { binary: true });
+        const blob = new Blob([stl], { type: 'application/octet-stream' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'V_ASSURE_Complete_Assembly.stl';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      window.addEventListener('resize', function() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // --- ANIMATION RENDER LOOP ---
+      function animate() {
+        requestAnimationFrame(animate);
+
+        m12RamGroup.position.z += (targetPressZ - m12RamGroup.position.z) * 0.12;
+        m10Plunger.position.y += (targetLocatorY - m10Plunger.position.y) * 0.15;
+        
+        const targetFlapRad = THREE.MathUtils.degToRad(targetDiverterDeg);
+        m15FlapPivot.rotation.z += (targetFlapRad - m15FlapPivot.rotation.z) * 0.15;
+
+        const targetDoorRad = THREE.MathUtils.degToRad(-targetDoorDeg);
+        doorPivot.rotation.z += (targetDoorRad - doorPivot.rotation.z) * 0.12;
+
+        partWorkpiece.position.lerp(targetPartPos, 0.1);
+
+        if (autoActive && !doorOpen && !estopActive) {
+          stepTimer++;
+          if (stepTimer % 75 === 0) {
+            cycleStep = (cycleStep % 10) + 1;
+            executeStep(cycleStep);
+          }
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
