@@ -86,26 +86,16 @@ export default function App() {
     link.remove();
     URL.revokeObjectURL(url);
   };
-  const nav = [['About', '#about'], ['Academics', '#academics'], ['Skills', '#skills'], ['Projects', '#projects'], ['Research', '#research'], ['Contact', '#contact']];
+  const nav = [['About', '#about'], ['Academics', '?page=academics'], ['Skills', '#skills'], ['Projects', '#projects'], ['Research', '#research'], ['Contact', '#contact']];
   const close = () => setMenuOpen(false);
-  return <div className="site-shell" id="home">
-    <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-    <header className="topbar">
-      <a className="brand" href="#home" onClick={close}><span className="brand-mark">SB<span>.</span></span><span className="brand-caption">PORTFOLIO / 2026</span></a>
-      <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
-      <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>{nav.map(([label, href]) => <a key={label} href={href} onClick={close}>{label}</a>)}<a className="nav-cta" href="#contact" onClick={close}>Let's connect <ArrowUpRight size={15} /></a></nav>
-    </header>
-    <main>
-      <section className="hero section-wrap">
-        <div className="hero-copy"><div className="availability"><span className="status-dot" /> ROBOTICS · AUTOMATION · INNOVATION</div><p className="hero-intro">Hello, I'm</p><h1>Sandeep<br /><span>Bolisetty.</span></h1><h2>Building ideas into <em>intelligent machines.</em></h2><p className="hero-description">I’m a Robotics & Automation Engineering student interested in intelligent robotic systems, computer vision, embedded control and industrial automation.</p>
-          <div className="hero-actions"><a className="button button-primary" href="#projects">Explore my work <ArrowUpRight size={17} /></a><a className="button button-quiet" href={profile.resume}>View résumé <Download size={16} /></a></div>
-          <div className="hero-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={17} /> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17} /> LinkedIn</a><span><MapPin size={16} /> India</span></div>
-        </div>
-        <div className="hero-visual"><div className="visual-grid" /><div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="profile-frame"><div className="profile-placeholder"><div className="placeholder-ring"><Bot size={78} strokeWidth={1.1} /></div><span>PROFILE IMAGE</span><small>Add your photo as public/profile.jpg</small></div><div className="frame-corner corner-tl" /><div className="frame-corner corner-br" /></div><div className="float-card float-top"><span className="mini-icon"><Cpu size={16} /></span><span><b>Robotics</b><small>Design · Build · Test</small></span></div><div className="float-card float-bottom"><span className="pulse-bars"><i /><i /><i /><i /></span><span><b>Always learning</b><small>From simulation to reality</small></span></div><div className="visual-index">FIG. 001 <span>— ENGINEER PROFILE</span></div></div>
-        <a className="scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDown size={15} /></a>
-      </section>
-      <section className="about section-wrap section-block" id="about"><Heading eyebrow="01 / ABOUT" title="Curiosity meets engineering." text="I enjoy working at the intersection of software, electronics and mechanical systems." /><div className="about-grid"><div className="about-main"><p className="about-lead">I’m an aspiring robotics engineer focused on creating practical, intelligent systems that connect the digital and physical worlds.</p><p>My work and learning span computer vision, robotic mechanisms, mobile and legged robots, embedded systems and industrial automation. I enjoy understanding how sensing, perception, actuation and control come together in a working system.</p><p>This portfolio is a snapshot of projects, experiments and research directions I’m developing as I grow as an engineer.</p></div><div className="about-facts">{[['01','Think','Understand the problem and model the system.'],['02','Build','Prototype with code, electronics and mechanics.'],['03','Improve','Test, measure and iterate toward better results.']].map(([n,t,d]) => <div className="fact" key={n}><span>{n}</span><div><b>{t}</b><small>{d}</small></div></div>)}</div></div></section>
-      <section className="academics section-wrap section-block" id="academics">
+  if (new URLSearchParams(window.location.search).get('page') === 'academics') {
+    return <div className="site-shell academics-page" id="home">
+      <header className="topbar">
+        <a className="brand" href="./"><span className="brand-mark">SB<span>.</span></span><span className="brand-caption">PORTFOLIO / 2026</span></a>
+        <a className="button button-quiet academics-back" href="./"><ArrowDown size={15} /> Back to portfolio</a>
+      </header>
+      <main>
+      <section className="academics section-wrap section-block" id="academics-page">
         <Heading eyebrow="02 / ACADEMICS" title="Academic transcript." text="Semester-wise subject records, marks, grades and SGPA. Enter your official results below; no grades or marks have been assumed." />
         <div className="academics-panel">
           <div className="semester-tabs" role="tablist" aria-label="Choose semester">
@@ -134,6 +124,29 @@ export default function App() {
           <p className="academic-note"><FileSpreadsheet size={14} /> Download creates a CSV soft copy for the selected semester. This is a personal record template, not an institution-issued or verified transcript.</p>
         </div>
       </section>
+
+      </main>
+      <footer className="footer section-wrap"><a className="brand" href="./"><span className="brand-mark">SB<span>.</span></span></a><p>Academic records · Semester-wise transcript workspace</p><span className="copyright">© {new Date().getFullYear()} Sandeep Bolisetty</span></footer>
+    </div>;
+  }
+
+  return <div className="site-shell" id="home">
+    <div className="ambient ambient-one" /><div className="ambient ambient-two" />
+    <header className="topbar">
+      <a className="brand" href="#home" onClick={close}><span className="brand-mark">SB<span>.</span></span><span className="brand-caption">PORTFOLIO / 2026</span></a>
+      <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+      <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>{nav.map(([label, href]) => <a key={label} href={href} onClick={close}>{label}</a>)}<a className="nav-cta" href="#contact" onClick={close}>Let's connect <ArrowUpRight size={15} /></a></nav>
+    </header>
+    <main>
+      <section className="hero section-wrap">
+        <div className="hero-copy"><div className="availability"><span className="status-dot" /> ROBOTICS · AUTOMATION · INNOVATION</div><p className="hero-intro">Hello, I'm</p><h1>Sandeep<br /><span>Bolisetty.</span></h1><h2>Building ideas into <em>intelligent machines.</em></h2><p className="hero-description">I’m a Robotics & Automation Engineering student interested in intelligent robotic systems, computer vision, embedded control and industrial automation.</p>
+          <div className="hero-actions"><a className="button button-primary" href="#projects">Explore my work <ArrowUpRight size={17} /></a><a className="button button-quiet" href={profile.resume}>View résumé <Download size={16} /></a></div>
+          <div className="hero-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={17} /> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17} /> LinkedIn</a><span><MapPin size={16} /> India</span></div>
+        </div>
+        <div className="hero-visual"><div className="visual-grid" /><div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="profile-frame"><div className="profile-placeholder"><div className="placeholder-ring"><Bot size={78} strokeWidth={1.1} /></div><span>PROFILE IMAGE</span><small>Add your photo as public/profile.jpg</small></div><div className="frame-corner corner-tl" /><div className="frame-corner corner-br" /></div><div className="float-card float-top"><span className="mini-icon"><Cpu size={16} /></span><span><b>Robotics</b><small>Design · Build · Test</small></span></div><div className="float-card float-bottom"><span className="pulse-bars"><i /><i /><i /><i /></span><span><b>Always learning</b><small>From simulation to reality</small></span></div><div className="visual-index">FIG. 001 <span>— ENGINEER PROFILE</span></div></div>
+        <a className="scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDown size={15} /></a>
+      </section>
+      <section className="about section-wrap section-block" id="about"><Heading eyebrow="01 / ABOUT" title="Curiosity meets engineering." text="I enjoy working at the intersection of software, electronics and mechanical systems." /><div className="about-grid"><div className="about-main"><p className="about-lead">I’m an aspiring robotics engineer focused on creating practical, intelligent systems that connect the digital and physical worlds.</p><p>My work and learning span computer vision, robotic mechanisms, mobile and legged robots, embedded systems and industrial automation. I enjoy understanding how sensing, perception, actuation and control come together in a working system.</p><p>This portfolio is a snapshot of projects, experiments and research directions I’m developing as I grow as an engineer.</p></div><div className="about-facts">{[['01','Think','Understand the problem and model the system.'],['02','Build','Prototype with code, electronics and mechanics.'],['03','Improve','Test, measure and iterate toward better results.']].map(([n,t,d]) => <div className="fact" key={n}><span>{n}</span><div><b>{t}</b><small>{d}</small></div></div>)}</div></div></section>
       <section className="skills section-wrap section-block" id="skills"><Heading eyebrow="03 / TOOLKIT" title="Skills & technologies." text="Tools and concepts I use while designing, programming and exploring robotic systems." /><div className="skill-grid">{skills.map(group => { const Icon = group.icon; return <article className="skill-card" key={group.title}><div className="skill-card-head"><span className="skill-icon"><Icon size={19} /></span><h3>{group.title}</h3></div><div className="skill-tags">{group.items.map(item => <span key={item}>{item}</span>)}</div></article>; })}</div><p className="small-note">Skill list reflects tools and topics explored; proficiency varies by technology.</p></section>
       <section className="projects section-wrap section-block" id="projects"><Heading eyebrow="04 / SELECTED WORK" title="Projects in motion." text="A selection of robotics builds, engineering concepts and software projects." /><div className="project-grid">{projects.map(project => { const Icon = project.icon; return <article className={'project-card accent-' + project.tone} key={project.n}><div className="project-top"><span className="project-number">{project.n} / 06</span><span className="project-icon"><Icon size={21} /></span></div><span className="project-category">{project.type}</span><h3>{project.title}</h3><p>{project.desc}</p><div className="project-stack">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><a className="project-link" href={project.url} target="_blank" rel="noreferrer">Explore project <ArrowUpRight size={15} /></a></article>; })}</div></section>
       <section className="research section-wrap section-block" id="research"><Heading eyebrow="05 / RESEARCH INTERESTS" title="Questions worth investigating." text="Research directions that connect robotics theory with reliable real-world performance." /><div className="research-panel"><div className="research-symbol"><FlaskConical size={28} /></div><div className="research-content"><span className="research-label">CURRENT RESEARCH DIRECTION</span><h3>Failure-Aware Hybrid Kinematic Calibration for Industrial Manipulators</h3><p>Exploring how model mismatch, measurement uncertainty and calibration quality can affect robot accuracy, with an interest in combining analytical kinematics and data-driven error diagnosis.</p><p className="research-caution">Research direction in progress — not presented as a published paper or validated result.</p><div className="research-tags">{['Robot calibration','Kinematics','Error diagnosis','Optimization','Industrial robotics'].map(tag => <span key={tag}>{tag}</span>)}</div></div></div><div className="interest-row"><span className="eyebrow">ALSO INTERESTED IN</span><b>Robot perception</b><b>SLAM & navigation</b><b>Human–robot interaction</b><b>Smart manufacturing</b></div></section>
