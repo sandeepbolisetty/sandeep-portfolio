@@ -132,7 +132,7 @@ export default function App() {
               </tbody>
             </table>
           </div>
-          <div className="transcript-actions"><button type="button" className="button button-quiet add-subject" onClick={() => addSubject(currentSemester.number)}><Plus size={15} /> Add subject row</button><div className="academic-metrics"><div className="sgpa-summary"><span>Semester SGPA</span><strong>{currentSgpa || '—'}</strong><small>{currentSemester.sgpa ? 'As recorded in marks memo.' : 'Pending official result.'}</small></div><div className="sgpa-summary"><span>Overall CGPA</span><strong>{currentSemester.cgpa || '—'}</strong><small>{currentSemester.cgpa ? 'Cumulative through this semester.' : 'Pending official result.'}</small></div></div></div></div>
+          <div className="transcript-actions"><button type="button" className="button button-quiet add-subject" onClick={() => addSubject(currentSemester.number)}><Plus size={15} /> Add subject row</button><div className="academic-metrics"><div className="sgpa-summary"><span>Semester SGPA</span><strong>{currentSgpa || '—'}</strong><small>{currentSemester.sgpa ? 'As recorded in marks memo.' : 'Pending official result.'}</small></div><div className="sgpa-summary"><span>Overall CGPA</span><strong>{currentSemester.cgpa || '—'}</strong><small>{currentSemester.cgpa ? 'Cumulative through this semester.' : 'Pending official result.'}</small></div></div></div>
           <p className="academic-note"><FileSpreadsheet size={14} /> * Courses marked with an asterisk are excluded from SGPA/CGPA calculations as stated in the supplied details. Downloads are personal soft copies, not institution-issued transcripts.</p>
         </div>
       </section>
